@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>CALISTHENICS PRO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:white;font-family:Arial,sans-serif}
+header{background:#1b1b1b;padding:22px;text-align:center;border-bottom:3px solid #e52b32}
+h1{margin:0;font-size:25px}
+.red{color:#ff3434}
+nav{display:flex;gap:6px;padding:10px;background:#191919}
+button{border:0;border-radius:9px;padding:12px;background:#333;color:white;font-weight:bold}
+nav button{flex:1}
+button.active,button.primary{background:#e52b32}
+main{max-width:850px;margin:auto;padding:16px}
+.panel{background:#202020;border:1px solid #383838;border-radius:14px;padding:16px;margin:12px 0}
+h2{font-size:21px}
+h3{color:#ff5555}
+.small{color:#aaa;font-size:13px}
+.stat{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.big{font-size:28px;font-weight:bold}
+.exercise{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #383838}
+.exercise input{width:22px;height:22px;accent-color:#e52b32}
+.exercise div{flex:1}
+select,input,textarea{width:100%;padding:12px;background:#303030;color:white;border:1px solid #555;border-radius:8px;margin:6px 0 12px}
+.timer{text-align:center;font-size:54px;font-weight:bold;color:#ff4545;padding:20px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{flex:1}
+.hidden{display:none!important}
+footer{text-align:center;color:#777;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>CALISTHENICS <span class="red">PRO</span></h1>
+<p class="small">TON CORPS · TA FORCE · TA PROGRESSION</p>
+</header>
+<nav>
+<button class="active" onclick="show('home',this)">Accueil</button>
+<button onclick="show('training',this)">Séances</button>
+<button onclick="show('progress',this)">Suivi</button>
+</nav>
+<main>
+<section id="home">
+<div class="panel">
+<p class="red">TON COACH PERSONNEL</p>
+<h2>Repousse tes limites.</h2>
+<p>30 minutes par séance. Aucun matériel nécessaire.</p>
+<button class="primary" onclick="show('training',document.querySelectorAll('nav button')[1])">COMMENCER</button>
+</div>
+<div class="stat">
+<div class="panel"><div class="big">30 min</div><span class="small">Par séance</span></div>
+<div class="panel"><div class="big">12 sem.</div><span class="small">Programme progressif</span></div>
+</div>
+<div class="panel">
+<h3>TES OBJECTIFS</h3>
+<p>Force musculaire</p><p>Condition physique</p><p>Maîtrise des figures</p>
+</div>
+<div class="panel">
+<h3>PROGRAMME DE LA SEMAINE</h3>
+<p>Lundi : Haut du corps</p>
+<p>Mardi : Jambes et abdos</p>
+<p>Mercredi : Récupération active</p>
+<p>Jeudi : Force et technique</p>
+<p>Vendredi : Full body</p>
+<p>Samedi : Cardio</p>
+<p>Dimanche : Repos</p>
+</div>
+</section>
+<section id="training" class="hidden">
+<h2>MES ENTRAÎNEMENTS</h2>
+<select id="day" onchange="renderWorkout()">
+<option>Lundi</option><option>Mardi</option>
+<option>Jeudi</option><option>Vendredi</option><option>Samedi</option>
+</select>
+<div class="panel">
+<h3 id="workoutTitle">Lundi</h3>
+<div id="exercises"></div>
+<p class="small" id="completion"></p>
+<button onclick="resetChecks()">Réinitialiser</button>
+</div>
+<div class="panel">
+<h3>CHRONOMÈTRE DE REPOS</h3>
+<div class="timer" id="clock">00:45</div>
+<div class="actions">
+<button onclick="setRest(30)">30 s</button>
+<button onclick="setRest(45)">45 s</button>
+<button onclick="setRest(60)">60 s</button>
+<button onclick="setRest(90)">90 s</button>
+</div>
+<div class="actions">
+<button class="primary" onclick="startTimer()">DÉMARRER</button>
+<button onclick="pauseTimer()">PAUSE</button>
+<button onclick="resetTimer()">RESET</button>
+</div>
+</div>
+</section>
+<section id="progress" class="hidden">
+<h2>MON SUIVI</h2>
+<div class="panel">
+<label>Poids actuel (kg)</label>
+<input id="weight" type="number" placeholder="Ex. 80">
+<label>Pompes réalisées</label>
+<input id="pushups" type="number" placeholder="Ex. 5">
+<label>Tour de taille (cm)</label>
+<input id="waist" type="number" placeholder="Facultatif">
+<label>Notes personnelles</label>
+<textarea id="notes" rows="4"></textarea>
+<button class="primary" onclick="saveProgress()">ENREGISTRER</button>
+<p id="saved" class="small"></p>
+</div>
+<div class="panel"><h3>DERNIÈRES DONNÉES</h3><div id="history" class="small">Aucun bilan.</div></div>
+</section>
+</main>
+<footer>CALISTHENICS PRO · VERSION GRATUITE</footer>
+<script>
+const plans={
+Lundi:["Échauffement · 5 min","Pompes contre un mur · 3 × 10","Pompes sur les genoux · 2 × 6","Superman · 2 × 10","Gainage sur les genoux · 3 × 15 s","Retour au calme · 3 min"],
+Mardi:["Échauffement · 5 min","Squats · 3 × 10","Fentes arrière · 2 × 8 par jambe","Pont fessier · 3 × 12","Dead bug · 2 × 8 par côté","Retour au calme · 3 min"],
+Jeudi:["Échauffement · 5 min","Pompes contre un mur · 3 × 10","Bird dog · 2 × 10 par côté","Gainage sur les genoux · 3 × 20 s","Hollow hold adapté · 2 × 10 s","Retour au calme · 3 min"],
+Vendredi:["Échauffement · 5 min","Squats · 3 × 12","Pompes inclinées · 3 × 8","Pont fessier · 2 × 12","Mountain climbers lents · 2 × 20 s","Retour au calme · 3 min"],
+Samedi:["Marche sur place · 5 min","Marche dynamique · 5 min","Pas latéraux · 4 min","Montées de genoux basses · 3 min","Squats faciles · 2 × 10","Marche lente · 5 min"]
+};
+let checked=JSON.parse(localStorage.getItem('checks')||'{}');
+let remaining=45,interval=null;
+function show(id,btn){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+function renderWorkout(){
+let d=document.getElementById('day').value;
+document.getElementById('workoutTitle').textContent=d;
+document.getElementById('exercises').innerHTML=plans[d].map((e,i)=>{
+let k=d+'-'+i;
+return `<label class="exercise"><input type="checkbox" ${checked[k]?'checked':''} onchange="toggle('${k}',this.checked)"><div>${e}</div></label>`;
+}).join('');
+updateCompletion();
+}
+function toggle(k,v){checked[k]=v;localStorage.setItem('checks',JSON.stringify(checked));updateCompletion()}
+function updateCompletion(){
+let d=document.getElementById('day').value;
+document.getElementById('completion').textContent=plans[d].filter((e,i)=>checked[d+'-'+i]).length+' / '+plans[d].length+' exercices terminés';
+}
+function resetChecks(){
+let d=document.getElementById('day').value;
+plans[d].forEach((e,i)=>delete checked[d+'-'+i]);
+localStorage.setItem('checks',JSON.stringify(checked));renderWorkout();
+}
+function displayTimer(){document.getElementById('clock').textContent='00:'+String(remaining).padStart(2,'0')}
+function setRest(n){pauseTimer();remaining=n;displayTimer()}
+function startTimer(){
+if(interval)return;
+interval=setInterval(()=>{
+remaining--;displayTimer();
+if(remaining<=0){pauseTimer();if(navigator.vibrate)navigator.vibrate([300,150,300]);alert('Repos terminé !')}
+},1000);
+}
+function pauseTimer(){clearInterval(interval);interval=null}
+function resetTimer(){pauseTimer();remaining=45;displayTimer()}
+function saveProgress(){
+let p={weight:weight.value,pushups:pushups.value,waist:waist.value,notes:notes.value,date:new Date().toLocaleDateString('fr-FR')};
+localStorage.setItem('progress',JSON.stringify(p));
+saved.textContent='Bilan enregistré sur cette tablette.';loadProgress();
+}
+function loadProgress(){
+let p=JSON.parse(localStorage.getItem('progress')||'null');if(!p)return;
+['weight','pushups','waist','notes'].forEach(k=>document.getElementById(k).value=p[k]||'');
+history.textContent=p.date+' · '+(p.weight||'—')+' kg · '+(p.pushups||'—')+' pompes';
+}
+renderWorkout();loadProgress();displayTimer();
+</script>
+</body>
+  </html>
+  
